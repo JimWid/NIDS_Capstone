@@ -1,0 +1,16 @@
+Sensor batch-size experiment
+Training captures: 40
+Held-out evaluation captures: 20
+Confusion matrix: rows = actual, columns = predicted
+Label order: ['benign', 'anomalous']
+[[10  0]
+ [ 2  8]]
+
+              precision    recall  f1-score   support
+
+      benign      0.833     1.000     0.909        10
+   anomalous      1.000     0.800     0.889        10
+
+    accuracy                          0.900        20
+   macro avg      0.917     0.900     0.899        20
+weighted avg      0.917     0.900     0.899        20

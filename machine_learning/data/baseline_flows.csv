@@ -1,0 +1,3 @@
+flow_id,capture_file,packet_count,total_bytes,label
+pcap-91804dc22fd0875d2c3b321bfd38a6b6f278fe207024a5536f4f0b1d7ebddcaa-192.0.2.10-51000-192.0.2.1-9999-udp,sensor-test.pcap,3,174,benign
+pcap-2e23ad4ed4b36b6ee20a7fa3f19b1f6e0b674a23e9195894d8737460ae158f53-192.0.2.47-52000-192.0.2.1-9999-udp,unknown-sensor.pcap,1,61,benign
