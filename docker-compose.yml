@@ -12,6 +12,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data              # data survives restarts
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro  # schema, runs on first start only
+      - ./db/migrations:/migrations:ro
     ports:
       - "5432:5432"                                  # handy for DBeaver/psql; remove if not needed
     healthcheck:
@@ -27,11 +28,10 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-    depends_on:
-      db:
-        condition: service_healthy                   # wait until Postgres is actually ready
-    ports:
-      - "127.0.0.1:8001:8000"                                  # API docs at http://localhost:8000/docs
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-https://ollama.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-v4.1-flash}
+      AUTHORIZED_DEVICES: ${AUTHORIZED_DEVICES:-} at http://localhost:8000/docs
 
   # ---------------------------------------------------------------
   # Detection: capture/replay -> features -> model -> alerts -> DB
@@ -42,10 +42,10 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       DETECTION_MODE: ${DETECTION_MODE:-replay}      # replay (default) or live
       PCAP_PATH: ${PCAP_PATH:-/data/sample.pcap}
-      MODEL_PATH: /models/model.joblib
+      MODEL_PATH: /models/sensor_batch_v1.joblib
     volumes:
       - ./data:/data:ro                              # pcaps / datasets (gitignored)
-      - ./ml/models:/models:ro                       # trained model from ml/train.py
+      - ./machine_learning/models:/models:ro         # trained model from machine_learning/train.py
     depends_on:
       db:
         condition: service_healthy

@@ -17,7 +17,7 @@ def record_unknown_device(connection, capture_id, source, destination, seen):
         """
         INSERT INTO alerts (
             id, title, severity, source_ip, destination_ip,
-            detector, status, timestamp, description, recommendation
+            detector, status, ts, description, recommendation
         )
         VALUES (
             %s, 'Unrecognized source device', 'low', %s, %s,
@@ -39,7 +39,8 @@ def record_unknown_device(connection, capture_id, source, destination, seen):
 
 def replay(path):
     # Load the same model and feature order used during training.
-    bundle = joblib.load("/models/sensor_batch_v1.joblib")
+    model_path = Path(os.environ.get("MODEL_PATH", "/models/sensor_batch_v1.joblib"))
+    bundle = joblib.load(model_path)
     if bundle["feature_names"] != list(FEATURE_NAMES):
         raise ValueError("The model and replay reader use different features.")
     model = bundle["model"]
@@ -85,9 +86,9 @@ def replay(path):
             connection.execute(
                 """
                 INSERT INTO devices (
-                    id, name, ip, mac, os, "authorization", status, last_seen
+                    id, name, ip, mac, os, "authorization", last_seen
                 )
-                VALUES (%s, %s, %s, %s, 'Unknown', %s, 'offline', %s)
+                VALUES (%s, %s, %s, %s, 'Unknown', %s, %s)
                 ON CONFLICT (mac) DO UPDATE SET
                     ip = EXCLUDED.ip,
                     "authorization" = EXCLUDED."authorization",
@@ -155,7 +156,7 @@ def replay(path):
                     """
                     INSERT INTO alerts (
                         id, title, severity, source_ip, destination_ip,
-                        detector, status, timestamp, description, recommendation
+                        detector, status, ts, description, recommendation
                     )
                     VALUES (%s, %s, 'low', %s, %s, 'ml', 'open', %s, %s, %s)
                     ON CONFLICT (id) DO NOTHING

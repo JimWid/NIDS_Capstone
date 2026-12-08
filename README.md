@@ -59,7 +59,11 @@ cp .env.example .env        # Windows PowerShell: copy .env.example .env
 Open `.env` and set a database password (any value is fine locally). Then add the files that are not stored in Git:
 
 - **Sample traffic:** download from `<LINK>` and place it at `data/sample.pcap`
-- **Trained model:** download `model.joblib` from the latest GitHub Release and place it at `ml/models/model.joblib`
+- **Trained model:** build and run the included training script to create `machine_learning/models/sensor_batch_v1.joblib`:
+  ```bash
+  docker compose build detection
+  docker compose run --rm --no-deps --volume ./machine_learning/train.py:/work/train.py:ro --volume ./machine_learning/models:/work/models --env PYTHONPATH=/app/src --entrypoint python detection /work/train.py
+  ```
 
 Start everything:
 ```bash
@@ -199,7 +203,7 @@ Everything in this repo is a **starting preview**, not a final design. Folder na
 | `Cannot connect to the Docker daemon` | Docker Desktop is not running. Open it and wait until it says it is running. |
 | `port is already allocated` | Something else uses that port. Stop it, or change the left side of the port mapping in `docker-compose.yml` (e.g. `"3001:3000"`). |
 | Backend cannot connect to the database | Run `docker compose logs db`. If you changed the password in `.env` after the first run, do `docker compose down -v` and start again. |
-| Schema changes in `db/init.sql` not applied | `init.sql` only runs on a fresh database. Run `docker compose down -v`, then `up` again. |
-| Detection says model not found | Check that `ml/models/model.joblib` exists. |
+| Schema changes in `db/init.sql` not applied | `init.sql` only runs on a fresh database. Run `docker compose up -d db`, then apply `001_add_device_authorization.sql` and `002_align_replay_schema.sql` in order using `docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /migrations/<script-name>.sql'`. This preserves existing database data. |
+| Detection says model not found | Run the training command in the setup section and check that `machine_learning/models/sensor_batch_v1.joblib` exists. |
 | Dashboard loads but shows no data | Check `docker compose logs detection` and confirm `data/sample.pcap` exists. |
 | Changes to code do not show up | Rebuild: `docker compose up --build <service>`. |

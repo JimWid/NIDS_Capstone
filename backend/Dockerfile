@@ -1,8 +1,8 @@
 FROM python:3.12-slim
-
-WORKDIR /app
-RUN pip install --no-cache-dir "fastapi>=0.115,<1" "uvicorn>=0.30,<1" "psycopg[binary]>=3.2,<4"
-
-COPY app ./app
-
+WORKDIR /srv
+ENV PYTHONUNBUFFERED=1
+RUN pip install --no-cache-dir uv
+COPY pyproject.toml .
+RUN uv pip install --system -r pyproject.toml
+COPY app/ ./app/
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

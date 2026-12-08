@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS alerts (
     destination_ip inet NOT NULL,
     detector text NOT NULL CHECK (detector IN ('rule', 'ml')),
     status text NOT NULL CHECK (status IN ('open', 'reviewed')),
-    timestamp timestamptz NOT NULL,
+    ts timestamptz NOT NULL,
     description text NOT NULL,
     recommendation text NOT NULL
 );
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS devices (
     mac macaddr NOT NULL,
     os text NOT NULL,
     "authorization" text NOT NULL CHECK ("authorization" IN ('authorized', 'unknown')),
-    status text NOT NULL CHECK (status IN ('online', 'offline')),
+    status text NOT NULL DEFAULT 'offline' CHECK (status IN ('online', 'offline')),
     last_seen timestamptz NOT NULL
 );
 
@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS flows (
     packets bigint NOT NULL CHECK (packets >= 0),
     bytes bigint NOT NULL CHECK (bytes >= 0),
     classification text NOT NULL CHECK (classification IN ('benign', 'suspicious')),
+    ml_score real NOT NULL DEFAULT 0,
     last_seen timestamptz NOT NULL
 );
 

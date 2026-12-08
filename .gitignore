@@ -1,0 +1,5 @@
+.env
+data/*.pcap
+*.joblib
+__pycache__/
+.venv/
